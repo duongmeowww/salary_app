@@ -1,4 +1,5 @@
 import os
+from datetime import date
 
 from dotenv import load_dotenv
 from flask import Flask
@@ -39,6 +40,18 @@ def create_app(config_name=None):
     @app.template_filter('money')
     def money(value):
         return '{:,.0f}'.format(value or 0)
+
+    @app.template_filter('period')
+    def period(salary):
+        return 'Tháng {:02d}/{}'.format(salary.month, salary.year)
+
+    @app.context_processor
+    def inject_company():
+        return {
+            'company_name': app.config['COMPANY_NAME'],
+            'company_slogan': app.config['COMPANY_SLOGAN'],
+            'current_year': date.today().year,
+        }
 
     from . import routes
     app.register_blueprint(routes.bp)

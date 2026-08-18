@@ -84,6 +84,27 @@ def test_all_salaries_page_renders(client, admin):
     assert '10,000,000' in response.get_data(as_text=True)
 
 
+def test_all_salaries_search_filters_employees(client, admin):
+    login(client, 'admin', 'admin123')
+    upload_excel(client, [
+        ['NV001', 'Nguyễn Văn A', 1, 2024, 1000, 0, 0, 1000],
+        ['NV002', 'Trần Thị B', 1, 2024, 2000, 0, 0, 2000],
+    ])
+
+    body = client.get('/admin/all-salaries?q=NV002').get_data(as_text=True)
+    assert 'NV002' in body
+    assert 'NV001' not in body
+
+
+def test_admin_dashboard_shows_statistics(client, admin):
+    login(client, 'admin', 'admin123')
+    upload_excel(client, [['NV001', 'Nguyễn Văn A', 3, 2024, 9000000, 0, 0, 9000000]])
+
+    body = client.get('/admin').get_data(as_text=True)
+    assert 'Tháng 03/2024' in body
+    assert '9,000,000' in body
+
+
 def test_not_found_page(client):
     response = client.get('/khong-ton-tai')
     assert response.status_code == 404
