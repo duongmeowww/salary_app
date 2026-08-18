@@ -10,7 +10,6 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 db = SQLAlchemy()
 login_manager = LoginManager()
 
-# Import User để dùng trong user_loader (tránh circular import)
 from .models import User
 
 @login_manager.user_loader
@@ -20,22 +19,22 @@ def load_user(user_id):
 def create_app(config_name=None):
     app = Flask(__name__)
 
-    # Nếu không có config_name, lấy từ biến môi trường hoặc mặc định 'development'
+    # Nếu không cấu hình, sử dụng FLASK_ENV hoặc mặc định là 'development'
     if config_name is None:
-        config_name = os.environ.get('FLASK_ENV', 'development')
+        config_name = os.environ.get('FLASK_ENV', 'development')   
 
     # Import cấu hình từ config.py
     if config_name == 'production':
-        from config import ProductionConfig
-        app.config.from_object(ProductionConfig)
+        from config import ProductionConfig                      
+        app.config.from_object(ProductionConfig)                 
     elif config_name == 'testing':
-        from config import TestingConfig
-        app.config.from_object(TestingConfig)
+        from config import TestingConfig                          
+        app.config.from_object(TestingConfig)                     
     else:
-        from config import DevelopmentConfig
-        app.config.from_object(DevelopmentConfig)
+        from config import DevelopmentConfig                       
+        app.config.from_object(DevelopmentConfig)                  
 
-    # Tạo thư mục upload
+    # Tạo upload folder
     os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
     db.init_app(app)
@@ -44,6 +43,5 @@ def create_app(config_name=None):
 
     from . import routes
     app.register_blueprint(routes.bp)
-
-    # 🚨 QUAN TRỌNG: Phải trả về app
-    return app
+    
+    return app   
