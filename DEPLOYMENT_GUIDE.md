@@ -16,7 +16,6 @@
    - requirements.txt
    - app/ folder (toàn bộ)
    - instance/ folder
-   - uploads/ folder (tạo nếu chưa có)
 
 ### Cách 2: Sử dụng Git (Nên dùng)
 1. Tạo repository Git trên GitHub
@@ -47,9 +46,9 @@
 5. Cấu hình WSGI file:
    - Mở WSGI file config
    - Xóa nội dung mặc định
-   - Paste nội dung file wsgi.py từ máy tính
+   - Paste nội dung file wsgi.py từ máy tính (không cần sửa đường dẫn, file tự xác định)
    - Lưu file
-   - QUAN TRỌNG: Thay "YOUR_PYTHONANYWHERE_USERNAME" bằng tên tài khoản của bạn
+   - QUAN TRỌNG: tạo file `.env` trong thư mục project với `FLASK_ENV=production` và `SECRET_KEY=...`
 
 ## Bước 5: Cấu Hình Virtual Environment trong Web App
 1. Trong "Web" tab, tìm mục "Virtualenv"
@@ -62,18 +61,24 @@
    - URL: /static/
    - Directory: /home/YOUR_USERNAME/salary_app/app/static
 
-3. Thêm mapping cho uploads:
-   - URL: /uploads/
-   - Directory: /home/YOUR_USERNAME/salary_app/uploads
+## Bước 7: Tạo Database và Tài Khoản Admin
+Trong Bash console:
+```bash
+cd ~/salary_app
+source venv/bin/activate
+export FLASK_APP=run.py
+flask init-db
+```
+Lệnh này in ra mật khẩu admin được sinh ngẫu nhiên (hoặc dùng `--admin-password`).
 
-## Bước 7: Khởi Động Web App
+## Bước 8: Khởi Động Web App
 1. Click nút "Reload" (bên phải tên domain)
 2. Chờ vài giây để app khởi động
 
-## Bước 8: Truy Cập Ứng Dụng
+## Bước 9: Truy Cập Ứng Dụng
 - URL mặc định: https://YOUR_USERNAME.pythonanywhere.com
 - Username: admin
-- Password: admin123
+- Password: mật khẩu do `flask init-db` sinh ra
 
 ## Troubleshooting
 
@@ -87,12 +92,12 @@
    ```bash
    cd ~/salary_app
    source venv/bin/activate
-   python3 -c "from run import app, db; app.app_context().push(); db.create_all(); print('Database created!')"
+   export FLASK_APP=run.py
+   flask init-db
    ```
 
 ### Lỗi Permission Denied
 - Chạy: chmod 755 ~/salary_app -R
-- Chạy: chmod 755 ~/salary_app/uploads -R
 
 ### Static files không load
 - Kiểm tra đường dẫn trong cấu hình Static files
@@ -111,9 +116,9 @@
 2. Reload web app trong "Web" tab
 
 ## Thay Đổi SECRET_KEY (Bảo Mật)
-Sau khi triển khai, thay đổi SECRET_KEY trong file __init__.py:
-- Mở file: /home/YOUR_USERNAME/salary_app/app/__init__.py
-- Thay đổi giá trị 'SECRET_KEY'
+Ứng dụng ở chế độ production sẽ từ chối khởi động nếu chưa đặt SECRET_KEY:
+- Tạo khoá: `python -c "import secrets; print(secrets.token_hex(32))"`
+- Thêm vào file `.env`: `SECRET_KEY=<giá trị vừa tạo>`
 - Reload web app
 
 ## Backup Database

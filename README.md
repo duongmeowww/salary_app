@@ -39,16 +39,34 @@ source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Chạy Ứng Dụng
+### 4. Khởi Tạo Database và Tài Khoản Admin
+```bash
+export FLASK_APP=run.py
+flask init-db                       # sinh mật khẩu ngẫu nhiên và in ra màn hình
+flask init-db --admin-password ...  # hoặc tự chọn mật khẩu
+```
+
+Đổi mật khẩu bất kỳ tài khoản nào:
+```bash
+flask reset-password NV001 mat-khau-moi
+```
+
+### 5. Chạy Ứng Dụng
 ```bash
 python run.py
 ```
 
 Ứng dụng sẽ chạy tại: http://localhost:5000
 
-### 5. Đăng Nhập
+### 6. Đăng Nhập
 - **Username**: admin
-- **Password**: admin123
+- **Password**: mật khẩu do `flask init-db` sinh ra (hoặc biến môi trường `ADMIN_PASSWORD`)
+
+### 7. Chạy Test
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
 
 ## Cấu Trúc Thư Mục
 
@@ -72,7 +90,7 @@ salary_app/
 │       └── upload.html
 ├── instance/                     # Instance folder (database)
 │   └── salaries.db
-├── uploads/                      # Uploaded files
+├── tests/                        # Unit test (pytest)
 ├── run.py                        # Entry point
 ├── wsgi.py                       # WSGI config cho PythonAnywhere
 ├── config.py                     # Configuration
@@ -84,7 +102,7 @@ salary_app/
 ## File Quan Trọng
 
 ### run.py
-Entry point của ứng dụng. Khởi tạo database và tài khoản admin.
+Entry point của ứng dụng cho môi trường development.
 
 ### config.py
 Cấu hình cho các môi trường khác nhau (development, production, testing).
@@ -125,7 +143,7 @@ Bước quan trọng cho bảo mật:
 python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Copy kết quả và cập nhật vào file `.env` hoặc `config.py`
+Copy kết quả và cập nhật vào file `.env` (biến `SECRET_KEY`). Ở chế độ production, ứng dụng sẽ báo lỗi nếu `SECRET_KEY` chưa được đặt.
 
 ## Database
 
@@ -134,8 +152,14 @@ Copy kết quả và cập nhật vào file `.env` hoặc `config.py`
 Để reset database:
 ```bash
 rm instance/salaries.db
-python run.py  # Sẽ tạo database mới
+flask init-db  # Sẽ tạo database mới
 ```
+
+Có thể dùng MySQL/PostgreSQL bằng cách đặt biến môi trường `SQLALCHEMY_DATABASE_URI`.
+
+> Lưu ý khi nâng cấp từ phiên bản cũ: bảng `salary` nay có ràng buộc duy nhất theo
+> (nhân viên, tháng, năm). Nếu database cũ đang có bản ghi trùng, cần xoá bản ghi trùng
+> trước khi tạo lại schema.
 
 ## Tính Năng Excel Upload
 
@@ -149,7 +173,9 @@ File Excel phải có các cột sau (theo đúng thứ tự):
 7. Khấu trừ (Deduction)
 8. Lương thực nhận (Net Salary)
 
-File Excel được xử lý bởi hàm `parse_salary_excel()` trong `app/utils.py`.
+File Excel được xử lý bởi hàm `parse_salary_excel()` trong `app/utils.py` (đọc trực tiếp
+từ luồng upload bằng openpyxl, không ghi file tạm lên đĩa). Upload lại cùng một kỳ lương sẽ
+cập nhật bản ghi cũ thay vì tạo bản ghi trùng.
 
 ## Khắc Phục Sự Cố
 
@@ -161,7 +187,7 @@ pip install -r requirements.txt
 ### Database không tạo được
 ```bash
 rm instance/salaries.db
-python run.py
+flask init-db
 ```
 
 ### Port 5000 đã được sử dụng
@@ -178,6 +204,8 @@ python run.py --port 8000
 - ✅ CSRF protection bằng Flask-WTF
 - ✅ Session management bằng Flask-Login
 - ✅ Kiểm tra quyền admin trên các route nhạy cảm
+- ✅ Không còn mật khẩu admin mặc định trong source code
+- ⚠️ Mật khẩu mặc định của nhân viên mới là mã nhân viên — nên yêu cầu đổi sau lần đăng nhập đầu
 
 ## Phát Triển Tiếp
 
