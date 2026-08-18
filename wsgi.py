@@ -1,27 +1,17 @@
-# File WSGI cho PythonAnywhere
-# Dùng đường dẫn thực tế của project để không cần sửa theo username
-
-import os
 import sys
+import os
 
-# Thêm thư mục project vào sys.path theo vị trí của file wsgi.py
-PROJECT_DIR = os.path.dirname(os.path.abspath(__file__))
-if PROJECT_DIR not in sys.path:
-    sys.path.insert(0, PROJECT_DIR)
+project_path = '/home/duong1582004/salary_app'
+if project_path not in sys.path:
+    sys.path.insert(0, project_path)
 
-# Thiết lập biến môi trường
-os.environ['FLASK_APP'] = 'run.py'
-os.environ['FLASK_ENV'] = 'production'
-
-# Tạo và khởi tạo ứng dụng
 from app import create_app, db
-from app.models import User
+from app.models import User, Salary
 from werkzeug.security import generate_password_hash
 
-app = create_app('production')
+application = create_app()
 
-# Tạo database và tài khoản admin khi ứng dụng khởi động
-with app.app_context():
+with application.app_context():
     db.create_all()
     if not User.query.filter_by(username='admin').first():
         admin = User(
@@ -32,5 +22,4 @@ with app.app_context():
         )
         db.session.add(admin)
         db.session.commit()
-
-application = app
+        print("Admin created")
