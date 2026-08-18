@@ -40,8 +40,9 @@ source venv/bin/activate
 pip install --upgrade pip
 pip install -r requirements.txt
 
-# Khởi tạo database
-python3 -c "from run import app, db; app.app_context().push(); db.create_all(); print('✓ Database initialized')"
+# Khởi tạo database và tài khoản admin (in ra mật khẩu được sinh ngẫu nhiên)
+export FLASK_APP=run.py
+flask init-db
 ```
 
 ### Bước 2: Tạo Web App trong PythonAnywhere
@@ -65,28 +66,15 @@ path = '/home/YOUR_USERNAME/salary_app'
 if path not in sys.path:
     sys.path.append(path)
 
-os.environ['FLASK_ENV'] = 'production'
+os.environ.setdefault('FLASK_ENV', 'production')
 
-from app import create_app, db
-from app.models import User
-from werkzeug.security import generate_password_hash
+from app import create_app
 
-app = create_app('production')
-
-with app.app_context():
-    db.create_all()
-    if not User.query.filter_by(username='admin').first():
-        admin = User(
-            username='admin',
-            full_name='Admin',
-            password=generate_password_hash('admin123'),
-            is_admin=True
-        )
-        db.session.add(admin)
-        db.session.commit()
-
-application = app
+application = create_app('production')
 ```
+
+Đặt `SECRET_KEY` trong file `.env` của project (bắt buộc ở chế độ production).
+Tài khoản admin được tạo bằng lệnh `flask init-db` ở Bước 1, không tạo trong WSGI file.
 
 4. Lưu file (Ctrl+S)
 
@@ -99,14 +87,10 @@ application = app
 ### Bước 5: Cấu Hình Static Files
 Trong "Web" tab, tìm "Static files" section:
 
-Thêm 2 mappings:
+Thêm mapping:
 1. 
    - URL: `/static/`
    - Directory: `/home/YOUR_USERNAME/salary_app/app/static`
-
-2.
-   - URL: `/uploads/`
-   - Directory: `/home/YOUR_USERNAME/salary_app/uploads`
 
 ### Bước 6: Reload Web App
 Click nút "Reload" (bên phải domain name)
@@ -119,7 +103,7 @@ https://YOUR_USERNAME.pythonanywhere.com
 
 Đăng nhập với:
 - Username: `admin`
-- Password: `admin123`
+- Password: mật khẩu do `flask init-db` sinh ra
 
 ## Cập Nhật Code Sau Này
 ```bash
