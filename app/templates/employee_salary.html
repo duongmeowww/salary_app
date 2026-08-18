@@ -1,6 +1,8 @@
 {% extends "base.html" %}
+{% block title %}Bảng lương của bạn{% endblock %}
 {% block content %}
 <h2>Bảng lương của bạn</h2>
+<div class="table-responsive">
 <table class="table table-bordered table-striped mt-3">
     <thead>
         <tr>
@@ -17,14 +19,15 @@
         <tr>
             <td>{{ s.month }}</td>
             <td>{{ s.year }}</td>
-            <td>{{ "{:,.0f}".format(s.basic_salary) }}</td>
-            <td>{{ "{:,.0f}".format(s.allowance) }}</td>
-            <td>{{ "{:,.0f}".format(s.deduction) }}</td>
-            <td><strong>{{ "{:,.0f}".format(s.net_salary) }}</strong></td>
+            <td>{{ s.basic_salary | money }}</td>
+            <td>{{ s.allowance | money }}</td>
+            <td>{{ s.deduction | money }}</td>
+            <td><strong>{{ s.net_salary | money }}</strong></td>
         </tr>
         {% else %}
         <tr><td colspan="6" class="text-center">Chưa có dữ liệu lương.</td></tr>
         {% endfor %}
     </tbody>
 </table>
+</div>
 {% endblock %}

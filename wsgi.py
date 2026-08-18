@@ -1,31 +1,15 @@
-import sys
 import os
+import sys
 
-# Đường dẫn tuyệt đối đến thư mục chứa project
-project_path = '/home/duong1582004/salary_app'
-
-# Thêm vào sys.path để Python tìm thấy module 'app'
+# Thư mục chứa project (không hardcode đường dẫn tuyệt đối)
+project_path = os.path.dirname(os.path.abspath(__file__))
 if project_path not in sys.path:
     sys.path.insert(0, project_path)
 
-# Import ứng dụng
-from app import create_app, db
-from app.models import User, Salary
-from werkzeug.security import generate_password_hash
+from app import create_app, db  # noqa: E402
 
-# Tạo app
-application = create_app()
+application = create_app(os.environ.get('FLASK_ENV', 'production'))
 
-# Tạo database và admin
+# Tạo bảng nếu chưa có. Tài khoản admin được tạo bằng lệnh: flask init-db
 with application.app_context():
     db.create_all()
-    if not User.query.filter_by(username='admin').first():
-        admin = User(
-            username='admin',
-            full_name='Quản trị viên',
-            password=generate_password_hash('admin123'),
-            is_admin=True
-        )
-        db.session.add(admin)
-        db.session.commit()
-        print("Admin created")
