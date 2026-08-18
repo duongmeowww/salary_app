@@ -145,6 +145,15 @@ python -c "import secrets; print(secrets.token_hex(32))"
 
 Copy kết quả và cập nhật vào file `.env` (biến `SECRET_KEY`). Ở chế độ production, ứng dụng sẽ báo lỗi nếu `SECRET_KEY` chưa được đặt.
 
+## Tùy Chỉnh Thương Hiệu
+
+Tên công ty và slogan hiển thị trên header, footer và trang đăng nhập được lấy từ `.env`:
+
+```
+COMPANY_NAME=Công ty May mặc ABC
+COMPANY_SLOGAN=Hệ thống quản lý lương công nhân
+```
+
 ## Database
 
 Ứng dụng sử dụng SQLite mặc định, lưu tại `instance/salaries.db`.

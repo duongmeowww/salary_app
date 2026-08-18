@@ -2,6 +2,7 @@ from functools import wraps
 
 from flask import Blueprint, abort, current_app, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
+from sqlalchemy import func, or_
 from sqlalchemy.orm import selectinload
 
 from . import db
@@ -63,7 +64,34 @@ def logout():
 @bp.route('/admin')
 @admin_required
 def admin_dashboard():
-    return render_template('admin_dashboard.html')
+    employee_count = User.query.filter_by(is_admin=False).count()
+    salary_count = Salary.query.count()
+
+    latest_period = (
+        db.session.query(Salary.year, Salary.month)
+        .order_by(Salary.year.desc(), Salary.month.desc())
+        .first()
+    )
+    period_label = None
+    period_total = 0
+    period_employees = 0
+    if latest_period is not None:
+        year, month = latest_period
+        period_label = 'Tháng {:02d}/{}'.format(month, year)
+        period_total, period_employees = (
+            db.session.query(func.coalesce(func.sum(Salary.net_salary), 0), func.count(Salary.id))
+            .filter(Salary.year == year, Salary.month == month)
+            .one()
+        )
+
+    return render_template(
+        'admin_dashboard.html',
+        employee_count=employee_count,
+        salary_count=salary_count,
+        period_label=period_label,
+        period_total=period_total,
+        period_employees=period_employees,
+    )
 
 
 def _save_records(records):
@@ -157,13 +185,24 @@ def employee_salary():
 @admin_required
 def all_salaries():
     page = request.args.get('page', 1, type=int)
+    keyword = (request.args.get('q') or '').strip()
+
+    query = User.query.filter_by(is_admin=False)
+    if keyword:
+        pattern = f'%{keyword}%'
+        query = query.filter(or_(User.username.ilike(pattern), User.full_name.ilike(pattern)))
+
     pagination = (
-        User.query
-        .filter_by(is_admin=False)
+        query
         .options(selectinload(User.salaries))
         .order_by(User.username)
         .paginate(page=page, per_page=EMPLOYEES_PER_PAGE, error_out=False)
     )
     if page > 1 and not pagination.items:
         abort(404)
-    return render_template('all_salaries.html', pagination=pagination, users=pagination.items)
+    return render_template(
+        'all_salaries.html',
+        pagination=pagination,
+        users=pagination.items,
+        keyword=keyword,
+    )

@@ -18,6 +18,8 @@ def _int_env(name, default):
 class Config:
     """Cấu hình cơ bản"""
     SECRET_KEY = os.environ.get('SECRET_KEY') or 'dev-secret-key-change-in-production'
+    COMPANY_NAME = os.environ.get('COMPANY_NAME') or 'Công ty May mặc'
+    COMPANY_SLOGAN = os.environ.get('COMPANY_SLOGAN') or 'Hệ thống quản lý lương công nhân'
     SQLALCHEMY_DATABASE_URI = os.environ.get('SQLALCHEMY_DATABASE_URI') or DEFAULT_SQLITE_URI
     SQLALCHEMY_TRACK_MODIFICATIONS = False
     MAX_CONTENT_LENGTH = _int_env('MAX_CONTENT_LENGTH', 16 * 1024 * 1024)
