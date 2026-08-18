@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Bảng lương của bạn</h2>
+<table class="table table-bordered table-striped mt-3">
+    <thead>
+        <tr>
+            <th>Tháng</th>
+            <th>Năm</th>
+            <th>Lương cơ bản</th>
+            <th>Phụ cấp</th>
+            <th>Khấu trừ</th>
+            <th>Thực nhận</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for s in salaries %}
+        <tr>
+            <td>{{ s.month }}</td>
+            <td>{{ s.year }}</td>
+            <td>{{ "{:,.0f}".format(s.basic_salary) }}</td>
+            <td>{{ "{:,.0f}".format(s.allowance) }}</td>
+            <td>{{ "{:,.0f}".format(s.deduction) }}</td>
+            <td><strong>{{ "{:,.0f}".format(s.net_salary) }}</strong></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center">Chưa có dữ liệu lương.</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

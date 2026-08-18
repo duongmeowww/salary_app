@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Bảng lương tất cả nhân viên</h2>
+{% for user in users %}
+<div class="card mt-3">
+    <div class="card-header">
+        <strong>{{ user.full_name }}</strong> (Mã: {{ user.username }})
+    </div>
+    <div class="card-body">
+        <table class="table table-sm table-bordered">
+            <thead>
+                <tr><th>Tháng</th><th>Năm</th><th>Lương cơ bản</th><th>Phụ cấp</th><th>Khấu trừ</th><th>Thực nhận</th></tr>
+            </thead>
+            <tbody>
+                {% for s in user.salaries %}
+                <tr>
+                    <td>{{ s.month }}</td><td>{{ s.year }}</td>
+                    <td>{{ "{:,.0f}".format(s.basic_salary) }}</td>
+                    <td>{{ "{:,.0f}".format(s.allowance) }}</td>
+                    <td>{{ "{:,.0f}".format(s.deduction) }}</td>
+                    <td>{{ "{:,.0f}".format(s.net_salary) }}</td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center">Không có dữ liệu</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}
